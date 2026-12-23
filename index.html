@@ -725,12 +725,13 @@ window.MUSIC=(()=>{
   }
  }
  function init(){ // tarayıcı sesi ancak bir tıklama/tuştan sonra açar
-  if(!ac){try{ac=new AudioContext()}catch(e){return}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone: sessiz anahtarı sesi kesmesin
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
    master=ac.createGain();master.gain.value=.4;master.connect(ac.destination);
    mus=ac.createGain();mus.gain.value=.55;mus.connect(master); // müzik efektlerin altında kalsın
    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
    setInterval(tick,60)}
-  if(ac.state==='suspended'&&!muted)ac.resume();
+  if(ac.state!=='running'&&!muted)ac.resume(); // iOS 'interrupted' durumu da
  }
  for(const e of['pointerdown','touchend','click'])addEventListener(e,init,true);addEventListener('keydown',init,true);
  return{
